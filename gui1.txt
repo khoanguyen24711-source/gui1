@@ -1,0 +1,88 @@
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+
+-- 二重起動防止
+if CoreGui:FindFirstChild("MyCustomHub") then CoreGui.MyCustomHub:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui", CoreGui)
+ScreenGui.Name = "MyCustomHub"
+
+-- 1. メインフレーム (メニュー本体)
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 300, 0, 250)
+MainFrame.Position = UDim2.new(0, -350, 0.5, -125) -- 最初は画面外(左)に隠す
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true -- 中身がはみ出ないように
+
+local MainCorner = Instance.new("UICorner", MainFrame)
+MainCorner.CornerRadius = UDim.new(0, 12)
+
+-- 2. 検索バー
+local SearchBox = Instance.new("TextBox", MainFrame)
+SearchBox.Size = UDim2.new(1, -20, 0, 35)
+SearchBox.Position = UDim2.new(0, 10, 0, 10)
+SearchBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+SearchBox.PlaceholderText = "Search Scripts..."
+SearchBox.Text = ""
+SearchBox.TextColor3 = Color3.new(1, 1, 1)
+SearchBox.Font = Enum.Font.Gotham
+SearchBox.Parent = MainFrame
+
+Instance.new("UICorner", SearchBox).CornerRadius = UDim.new(0, 8)
+
+-- 3. スクロールエリア (検索結果用)
+local ScrollFrame = Instance.new("ScrollingFrame", MainFrame)
+ScrollFrame.Size = UDim2.new(1, -10, 1, -60)
+ScrollFrame.Position = UDim2.new(0, 5, 0, 55)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 2, 0)
+ScrollFrame.ScrollBarThickness = 2
+
+local Layout = Instance.new("UIListLayout", ScrollFrame)
+Layout.Padding = UDim.new(0, 5)
+Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+-- 4. トグルボタン (Delta風アイコン)
+local ToggleButton = Instance.new("TextButton", ScreenGui)
+ToggleButton.Size = UDim2.new(0, 50, 0, 50)
+ToggleButton.Position = UDim2.new(0, 10, 0.5, -25) -- 画面左端中央
+ToggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+ToggleButton.Text = "★" -- ここに画像IDを入れてもOK
+ToggleButton.TextColor3 = Color3.new(1, 1, 1)
+ToggleButton.TextSize = 25
+
+local ToggleCorner = Instance.new("UICorner", ToggleButton)
+ToggleCorner.CornerRadius = UDim.new(1, 0) -- 丸いボタン
+
+-- 開閉ロジック
+local isOpen = false
+ToggleButton.MouseButton1Click:Connect(function()
+    isOpen = not isOpen
+    
+    local targetPos = isOpen and UDim2.new(0, 70, 0.5, -125) or UDim2.new(0, -350, 0.5, -125)
+    
+    -- スライド移動アニメーション
+    TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+        Position = targetPos
+    }):Play()
+    
+    -- ボタンを少し光らせる演出
+    ToggleButton.BackgroundColor3 = isOpen and Color3.fromRGB(60, 60, 80) or Color3.fromRGB(40, 40, 55)
+end)
+
+-- サンプル用ボタン作成関数
+local function addSample(name)
+    local b = Instance.new("TextButton", ScrollFrame)
+    b.Size = UDim2.new(0.9, 0, 0, 40)
+    b.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+    b.Text = name
+    b.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", b)
+end
+
+addSample("Object Spy")
+addSample("Remote Spy")
+addSample("Infinite Yield")
+
+print("Delta Style Hub Base Loaded!")
